@@ -241,7 +241,8 @@ echo "\\n@@SN_TEST_RESULT@@" . json_encode( $sn_test_result ) . "@@SN_TEST_END@@
 
 	async wp( args, { url } = {} ) {
 		const argv = [ '/internal/shared/bin/php', '/sn-wp-cli/wp-cli.phar', '--path=/wordpress', ...( url ? [ `--url=${ url }` ] : [] ), ...args ];
-		const proc = await this.playground.cli( argv );
+		// WP-CLI 3's help pager looks for less with `command -v`, which Playground can't spawn, so help would print nothing.
+		const proc = await this.playground.cli( argv, { env: { PAGER: '' } } );
 		const [ exitCode, stdout, stderr ] = await withTimeout( Promise.all( [ proc.exitCode, readStream( proc.stdout ), readStream( proc.stderr ) ] ), 180_000, `wp ${ args.join( ' ' ) }` );
 		this.assertNoNewFatals( `wp ${ args.join( ' ' ) }` );
 		return { exitCode, stdout, stderr };
